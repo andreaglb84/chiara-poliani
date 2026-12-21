@@ -1,0 +1,5 @@
+# Materiale in chiaro e segreti locali: non devono mai entrare nel repo pubblico
+.cms-local/
+
+.DS_Store
+node_modules/

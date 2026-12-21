@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Gestione contenuti · Chiara Poliani</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<p id="splash" class="splash">Caricamento...</p>
+
+<main id="login" class="login" hidden>
+  <form id="login-form" class="login-card">
+    <h1>Gestione contenuti</h1>
+    <p class="login-site">Chiara Poliani</p>
+
+    <label class="input">
+      <span>Token GitHub</span>
+      <input id="login-token" type="password" autocomplete="off" spellcheck="false" required>
+    </label>
+    <details class="help">
+      <summary>Come ottenere il token</summary>
+      <ol>
+        <li>Su GitHub apri <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings, Developer settings, Fine-grained tokens</a> e crea un nuovo token.</li>
+        <li>In <em>Repository access</em> scegli <em>Only select repositories</em> e seleziona <code id="help-repo"></code>.</li>
+        <li>In <em>Repository permissions</em> imposta <em>Contents</em> su <em>Read and write</em>.</li>
+        <li>Genera il token e incollalo qui.</li>
+      </ol>
+      <p>Chi non è proprietario del repository deve esserne collaboratore e usare un token classico con il permesso <code>public_repo</code>.</p>
+    </details>
+
+    <label class="input">
+      <span>Password della pagina</span>
+      <input id="login-password" type="password" autocomplete="current-password" required>
+    </label>
+
+    <label class="check">
+      <input id="login-remember" type="checkbox">
+      <span>Ricordami su questo dispositivo</span>
+    </label>
+
+    <p id="login-error" class="error" role="alert" hidden></p>
+    <button id="login-submit" class="primary" type="submit">Entra</button>
+  </form>
+</main>
+
+<div id="workspace" class="workspace" hidden>
+  <header class="topbar">
+    <div class="topbar-title">
+      <strong>Chiara Poliani</strong>
+      <span id="status" class="status"></span>
+    </div>
+    <div class="topbar-actions">
+      <div class="segmented" role="group" aria-label="Vista">
+        <button type="button" id="mode-edit" aria-pressed="true">Modifica</button>
+        <button type="button" id="mode-preview" aria-pressed="false">Anteprima</button>
+      </div>
+      <button type="button" id="history-open">Cronologia</button>
+      <button type="button" id="discard" disabled>Annulla modifiche</button>
+      <button type="button" id="save" class="primary" disabled>Salva</button>
+      <button type="button" id="publish-open" class="accent">Pubblica</button>
+      <button type="button" id="logout" class="quiet">Esci</button>
+    </div>
+  </header>
+
+  <div class="toolbar" id="toolbar">
+    <div id="format-tools" class="tools">
+      <button type="button" data-cmd="bold" title="Grassetto" aria-label="Grassetto"><b>G</b></button>
+      <button type="button" data-cmd="italic" title="Corsivo" aria-label="Corsivo"><i>C</i></button>
+      <button type="button" data-cmd="link">Link</button>
+      <button type="button" data-cmd="note">Nota di bozza</button>
+      <span class="separator" aria-hidden="true"></span>
+      <button type="button" data-cmd="paragraph-add">Nuovo paragrafo</button>
+      <button type="button" data-cmd="paragraph-remove">Elimina paragrafo</button>
+      <span id="tool-hint" class="hint">Clicca un testo nella pagina per modificarlo.</span>
+    </div>
+
+    <div id="link-tools" class="tools context" hidden>
+      <label class="inline">
+        <span>Indirizzo del link</span>
+        <input id="link-href" type="text" list="link-targets" spellcheck="false" placeholder="https://... oppure #sezione">
+      </label>
+      <datalist id="link-targets"></datalist>
+      <label class="check">
+        <input id="link-newtab" type="checkbox">
+        <span>Apri in una nuova scheda</span>
+      </label>
+      <button type="button" id="link-remove">Togli link</button>
+    </div>
+
+    <div id="note-tools" class="tools context" hidden>
+      <span class="context-label">Nota di bozza</span>
+      <button type="button" id="note-unwrap">Rendi testo normale</button>
+      <button type="button" id="note-remove">Elimina nota</button>
+    </div>
+
+    <div id="preview-tools" class="tools" hidden>
+      <div class="segmented" role="group" aria-label="Larghezza dell'anteprima">
+        <button type="button" data-width="desktop" aria-pressed="true">Computer</button>
+        <button type="button" data-width="mobile" aria-pressed="false">Telefono</button>
+      </div>
+      <span class="hint">L'anteprima mostra la pagina come sarà online, comprese le modifiche non ancora salvate.</span>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="canvas" id="canvas" data-width="desktop">
+      <iframe id="edit-frame" title="Pagina in modifica"></iframe>
+      <iframe id="preview-frame" title="Anteprima della pagina" sandbox="allow-scripts" hidden></iframe>
+    </div>
+    <aside class="panel" id="panel" aria-label="Contenuti a campi"></aside>
+  </div>
+</div>
+
+<dialog id="save-dialog" class="dialog">
+  <form id="save-form">
+    <h2>Salva le modifiche</h2>
+    <p>Il salvataggio crea una nuova versione della bozza. Il sito pubblico non cambia finché non pubblichi.</p>
+    <label class="input">
+      <span>Descrizione della modifica</span>
+      <input id="save-message" type="text" maxlength="100" required>
+    </label>
+    <p id="save-error" class="error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" data-close>Annulla</button>
+      <button id="save-confirm" class="primary" type="submit">Salva</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="publish-dialog" class="dialog">
+  <h2>Pubblica la bozza</h2>
+  <p id="publish-summary"></p>
+  <ul id="publish-warnings" class="warnings" hidden></ul>
+  <p id="publish-error" class="error" role="alert" hidden></p>
+  <div class="dialog-actions">
+    <button type="button" data-close>Annulla</button>
+    <button id="publish-confirm" class="accent" type="button">Pubblica</button>
+  </div>
+</dialog>
+
+<dialog id="history-dialog" class="dialog dialog--wide">
+  <div class="history">
+    <div class="history-list">
+      <h2>Cronologia</h2>
+      <p id="history-status" class="hint"></p>
+      <ol id="history-items"></ol>
+    </div>
+    <div class="history-view">
+      <div class="history-bar">
+        <span id="history-current" class="hint">Scegli una versione per vederla.</span>
+        <div class="dialog-actions">
+          <button type="button" id="history-restore" class="primary" disabled>Ripristina questa versione</button>
+          <button type="button" data-close>Chiudi</button>
+        </div>
+      </div>
+      <iframe id="history-frame" title="Versione selezionata" sandbox="allow-scripts"></iframe>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
